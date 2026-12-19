@@ -1,0 +1,42 @@
+CW DECODER CONTEST 2.0.0 per Mac (Apple Silicon) - IU6CWS
+==========================================================
+
+Installazione
+1. Estrai CW-DECODER-CONTEST-2.0.0-mac-arm64.zip e trascina
+   "CW DECODER CONTEST.app" nella cartella Applicazioni.
+2. Apri l'app. È firmata "ad hoc" (senza certificato Apple), quindi al
+   primo avvio macOS dice che non può verificare lo sviluppatore. Chiudi
+   l'avviso, poi Impostazioni di Sistema > Privacy e sicurezza > "Apri
+   comunque". Solo la prima volta. Se macOS dice che l'app è
+   "danneggiata", nel Terminale:
+     xattr -cr "/Applications/CW DECODER CONTEST.app"
+3. Consenti l'accesso al microfono (serve per leggere l'audio USB della
+   radio).
+4. Al primo uso consenti a CW DECODER CONTEST di controllare MacLoggerDX.
+
+Se avevi CW DECODER 1.x: impostazioni, log, profili delle radio e dati
+dei contest restano (stessa cartella dati). I log restano in
+Documenti/CW DECODER.
+
+Primi passi
+- Impostazioni > Radio: modello della radio, porta e velocità del CAT,
+  ingresso audio.
+- Impostazioni > Stazione: nominativo e locatore; per i contest accendi
+  l'ESM.
+- Impostazioni > Keyer: porta e linea del keyer (IC-7300: la stessa porta
+  del CAT, USB Keying (CW) = DTR).
+- Impostazioni > Contest: scegli il contest, inserisci i tuoi dati per lo
+  scambio, l'intestazione Cabrillo e i nodi del DX cluster.
+- Impostazioni > Stazione > QRZ.com e LoTW: utente e password QRZ, chiave
+  API del logbook; Station Location di TQSL per LoTW.
+
+Tasti in gara
+- RUN: Invio sul nominativo manda nominativo + scambio, Invio sullo
+  scambio manda TU e registra. S&P: Invio sul nominativo manda il tuo
+  nominativo, Invio sullo scambio manda lo scambio e registra.
+- F1-F6 messaggi del contest (si cambiano in Impostazioni > Keyer), Esc
+  ferma.
+- Clic su uno spot del DX cluster: la radio va su quella frequenza e il
+  nominativo entra nel campo.
+
+Supporto: https://ko-fi.com/iu6cws  -  73 de IU6CWS
