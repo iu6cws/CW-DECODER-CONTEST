@@ -66,3 +66,8 @@ Settings, logs and profiles from CW DECODER 1.x are kept: the app uses the same 
 - CW DECODER CONTEST by IU6CWS. Made with AI Claude.
 
 73 de IU6CWS
+## Support
+If you find this software useful, you can support its open-source development with a voluntary tip (no goods or services are provided in exchange):
+
+[![Support IU6CWS on Ko-fi](https://shields.io)](https://ko-fi.com/iu6cws)
+
