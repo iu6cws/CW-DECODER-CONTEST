@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>NSAppleEventsUsageDescription</key>
+  <string>CW DECODER CONTEST invia a MacLoggerDX il nominativo da cercare e il QSO da registrare. / CW DECODER CONTEST sends MacLoggerDX the callsign to look up and the QSO to log.</string>
+</dict>
+</plist>

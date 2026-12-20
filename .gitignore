@@ -1,0 +1,6 @@
+node_modules/
+out/
+web/dist/
+app/web/
+*.mp4
+.DS_Store

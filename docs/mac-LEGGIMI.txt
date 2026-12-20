@@ -1,0 +1,94 @@
+CW DECODER CONTEST (DeepCW + HamNoise) per Mac (Apple Silicon)
+===================================================
+
+Installazione
+1. Trascina CW DECODER CONTEST.app nella cartella Applicazioni.
+2. Apri l'app. E' firmata "ad hoc" (senza certificato Apple), quindi al
+   primo avvio macOS dice che non puo' verificare lo sviluppatore. Chiudi
+   l'avviso, poi Impostazioni di Sistema > Privacy e sicurezza >
+   "Apri comunque". Basta farlo una volta.
+   Con uno zip vecchio, se macOS dice che l'app e' "danneggiata", nel
+   Terminale:
+     xattr -cr "/Applications/CW DECODER.app"
+3. Al primo avvio consenti l'accesso al microfono (serve per leggere
+   l'ingresso audio USB).
+
+Novita' 1.7.0
+- In alto a sinistra del testo: velocita' (WPM) e segnale (S/N in dB)
+  della stazione agganciata. In Pile-up WPM e dB accanto a ogni stazione.
+- Caratteri incerti piu' tenui: dove il decoder non e' sicuro la lettera
+  si vede piu' chiara. Si spegne in Impostazioni > Stazione e contest.
+- "Riascolta 30 s" riascolta gli ultimi 30 secondi con il filtro del
+  decoder; "Ridecodifica 30 s" li rilegge con il modello attuale, con
+  l'altro modello e con il filtro a 50 Hz, uno sotto l'altro.
+- Nominativi: tratteggiati in rosso se non sono nel Super Check Partial
+  (con i suggerimenti a una lettera di distanza), barrati se gia'
+  collegati in questa gara sulla stessa banda. "Aggiorna SCP" scarica
+  l'ultimo MASTER.SCP. "Nuova gara" azzera i doppi.
+- Sotto il nominativo: paese DXCC, continente, zona CQ, direzione e
+  distanza dal tuo locatore (JN72IB). "Gira" punta il rotore, "Lungo"
+  il percorso lungo. Rotore via protocollo rotctld (Radio Station
+  Control: 127.0.0.1 porta 4533).
+- Compilazione automatica: nominativo, RST ric. e Nr ric. presi dal testo
+  decodificato (solo nei campi vuoti). Nuovo campo "Nr ric.": il numero
+  ricevuto va nel log; quello inviato cresce solo quando registri il QSO.
+- ESM (Impostazioni > Stazione e contest): Invio nel nominativo vuoto
+  manda F1 (CQ), con il nominativo manda F3 (rapporto), nel campo Nr ric.
+  manda F4 (TU) e registra.
+- "CQ auto" ripete F1 con la pausa scelta, finche' qualcuno risponde o
+  premi Esc.
+- "AUTO" accanto al WPM: il keyer trasmette alla velocita' della stazione
+  che ascolti.
+- Battimento zero: doppio clic su un segnale nel waterfall (anche in
+  Pile-up) o pulsante "Battimento zero": la radio si sposta sulla stazione
+  tramite MacLoggerDX. Imposta il tono CW della radio (600 Hz di default).
+- Pile-up: a sinistra della cascata un riquadro per ogni stazione, alla
+  sua altezza, con le ultime parole trasmesse (circa 15-20), WPM e dB.
+  Clic su un nominativo per metterlo nel campo Nominativo.
+- Avviso in alto quando c'e' una versione nuova su GitHub.
+
+Uso
+- Avvia, poi apri Impostazioni e scegli in "Ingresso" la scheda audio USB
+  della radio.
+- "Uscita ascolto": dove sentire l'audio (cuffie/altoparlanti).
+- Riduzione rumore (HamNoise):
+    Spenta             nessuna riduzione del rumore
+    Solo ascolto       pulisce solo l'audio che ascolti (predefinito)
+    Ascolto + decoder  manda l'audio pulito anche a waterfall e decoder
+- Lingua: Italiano o English, da Impostazioni > Aspetto oppure dal menu
+  Lingua. Al primo avvio segue la lingua del sistema.
+- A- / A+ cambiano la dimensione del testo, "Copia testo" lo mette negli
+  appunti, "Cancella" lo svuota. I nominativi sono evidenziati in ambra.
+- Il pulsante Impostazioni nasconde il pannello laterale.
+- Aggancio automatico (AFC, attivo di default): trova il segnale CW, ci
+  stringe sopra il filtro (150 Hz) e lo segue. Si spegne in Impostazioni >
+  Decoder.
+- Clic sul waterfall per passare a un'altra stazione, rotella per la
+  regolazione fine.
+- Modello decoder (Impostazioni > Decoder): Originale DeepCW oppure
+  Contest (riallenato IU6CWS su contest CW simulati: pile-up, flutter,
+  QSB, chirp). Provali entrambi in aria e tieni quello che copia meglio.
+- Larghezza banda: anche 50 e 75 Hz, utili nei pile-up.
+- Modalita' Pileup: decodifica piu' segnali insieme. Motore: WASM o WebGPU.
+  In Pile-up il menu Finestra regola la velocita' della cascata (8-24 s).
+- Testo decodificato: dimensione e colore (9 colori) in Impostazioni >
+  Aspetto, separati per Normale e Pile-up.
+
+Keyer CW (es. Yaesu FTDX101MP)
+- Nella radio: PC KEYING = DTR e BK-IN acceso.
+- Impostazioni > Keyer CW: porta USB "Standard" (la "Enhanced" resta a
+  MacLoggerDX), linea DTR, Collega.
+- F1-F6 messaggi con {MYCALL} {CALL} {RST} {NR}; scrivi e Invio per
+  trasmettere, Esc ferma. Clic su un nominativo = campo {CALL}.
+
+MacLoggerDX
+- In MacLoggerDX: Preferenze > Station > UDP Broadcast (porta 9932).
+- Al primo uso consenti a CW DECODER CONTEST di controllare MacLoggerDX.
+- Frequenza in alto; il nominativo si apre da solo in MacLoggerDX;
+  "Log QSO" (o Cmd+L) registra il collegamento con RST e nota.
+
+Tutto gira in locale, senza rete.
+
+Crediti
+DeepCW   https://github.com/e04/web-deep-cw-decoder  (MIT, (c) 2026 e04)
+HamNoise https://github.com/e04/HamNoise             (MIT, (c) 2026 e04)

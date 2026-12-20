@@ -74,6 +74,17 @@ Settings, logs and profiles from CW DECODER 1.x are kept: the app uses the same 
 - A radio with a USB audio interface (or any CW audio input).
 - Optional: CAT cable, MacLoggerDX, Hamlib rotctld for the rotator, TQSL for LoTW, a QRZ subscription for full lookups and the logbook API.
 
+## Build from source
+
+The full source code is in this repository: `web/` (React + TypeScript decoder UI, based on DeepCW), `app/` (Electron shell: CAT, keyer, DX cluster, log, rotator), `training/` (Python tools used to fine-tune and measure the contest model).
+
+```bash
+bash build-mac.sh     # macOS Apple Silicon -> out/CW-DECODER-CONTEST-<version>-mac-arm64.zip
+bash build-win.sh     # Windows x64 (built on the Mac)
+```
+
+Requires Node.js and npm. Details and change history (in Italian): [BUILD.md](BUILD.md).
+
 ## Credits
 - DeepCW and HamNoise © 2026 e04 (MIT).
 - CW DECODER CONTEST by IU6CWS. Made with AI Claude.

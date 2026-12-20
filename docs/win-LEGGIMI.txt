@@ -1,0 +1,104 @@
+CW DECODER CONTEST per Windows (64 bit) - versione 1.7.0
+IU6CWS - basato su DeepCW + HamNoise
+================================================
+
+Installazione
+1. Estrai tutta la cartella "CW DECODER CONTEST-win32-x64" dove preferisci
+   (per esempio in Documenti). Non serve installare nulla.
+2. Avvia "CW DECODER CONTEST.exe". L'app non ha una firma digitale, quindi al
+   primo avvio Windows SmartScreen puo' mostrare "PC protetto da Windows":
+   premi "Ulteriori informazioni" e poi "Esegui comunque".
+   Windows Firewall puo' chiedere il permesso di rete: consenti "Reti
+   private", serve per parlare con il programma di log via UDP.
+3. Se non compare nessun ingresso audio, controlla in
+   Impostazioni > Privacy e sicurezza > Microfono che sia attivo
+   "Consenti alle app desktop di accedere al microfono".
+Le impostazioni delle versioni "DeepCW" precedenti restano valide.
+
+Novita' 1.7.0
+- In alto a sinistra del testo: velocita' (WPM) e segnale (S/N in dB)
+  della stazione agganciata. In Pile-up WPM e dB accanto a ogni stazione.
+- Caratteri incerti piu' tenui: dove il decoder non e' sicuro la lettera
+  si vede piu' chiara. Si spegne in Impostazioni > Stazione e contest.
+- "Riascolta 30 s" riascolta gli ultimi 30 secondi con il filtro del
+  decoder; "Ridecodifica 30 s" li rilegge con il modello attuale, con
+  l'altro modello e con il filtro a 50 Hz, uno sotto l'altro.
+- Nominativi: tratteggiati in rosso se non sono nel Super Check Partial
+  (con i suggerimenti a una lettera di distanza), barrati se gia'
+  collegati in questa gara sulla stessa banda. "Aggiorna SCP" scarica
+  l'ultimo MASTER.SCP. "Nuova gara" azzera i doppi.
+- Sotto il nominativo: paese DXCC, continente, zona CQ, direzione e
+  distanza dal tuo locatore . "Gira" punta il rotore, "Lungo"
+  il percorso lungo. Rotore via protocollo rotctld (Hamlib
+  rotctld, porta 4533).
+- Compilazione automatica: nominativo, RST ric. e Nr ric. presi dal testo
+  decodificato (solo nei campi vuoti). Nuovo campo "Nr ric.": il numero
+  ricevuto va nel log; quello inviato cresce solo quando registri il QSO.
+- ESM (Impostazioni > Stazione e contest): Invio nel nominativo vuoto
+  manda F1 (CQ), con il nominativo manda F3 (rapporto), nel campo Nr ric.
+  manda F4 (TU) e registra.
+- "CQ auto" ripete F1 con la pausa scelta, finche' qualcuno risponde o
+  premi Esc.
+- "AUTO" accanto al WPM: il keyer trasmette alla velocita' della stazione
+  che ascolti.
+- Battimento zero: doppio clic su un segnale nel waterfall (anche in
+  Pile-up) o pulsante "Battimento zero": la radio si sposta sulla stazione
+  tramite Log4OM (Remote control, solo Log4OM). Imposta il tono CW della radio (600 Hz di default).
+- Pile-up: a sinistra della cascata un riquadro per ogni stazione, alla
+  sua altezza, con le ultime parole trasmesse (circa 15-20), WPM e dB.
+  Clic su un nominativo per metterlo nel campo Nominativo.
+- Avviso in alto quando c'e' una versione nuova su GitHub.
+
+Uso
+- Avvia, poi in Impostazioni scegli in "Ingresso" la scheda audio USB
+  della radio e in "Uscita ascolto" cuffie/altoparlanti.
+- Riduzione rumore (HamNoise): Spenta / Solo ascolto / Ascolto + decoder.
+- Modello decoder: Originale DeepCW oppure Contest (riallenato IU6CWS).
+- Clic sul waterfall per spostare la banda, rotella per la regolazione
+  fine. AFC aggancia e segue il segnale. Pile-up decodifica piu' segnali.
+- Keyer CW: porta seriale della radio (FTDX101MP: porta USB "Standard",
+  menu PC KEYING = DTR, BK-IN acceso). F1-F6 messaggi, Invio trasmette,
+  Esc ferma.
+- Lingua: Italiano o English, da Impostazioni > Aspetto o dal menu Lingua.
+
+Programma di log (Impostazioni > Programma di log)
+Tutto via UDP, sullo stesso PC (127.0.0.1) o in rete locale.
+- Frequenza in alto: l'app ascolta i pacchetti "RadioInfo" in stile N1MM
+  (porta 12060) mandati da N1MM Logger+, DXLab Commander, Logger32 e altri.
+  Con Log4OM la chiede direttamente alla "Remote control".
+- Scrivendo un nominativo valido, Log4OM lo riceve nella finestra di
+  inserimento e l'app mostra se e' gia' nel log.
+- "Log QSO" (o Ctrl+L) manda il QSO in ADIF con data/ora UTC, frequenza,
+  banda, CW, rapporti inviato/ricevuto, note e il tuo nominativo.
+
+Log4OM 2
+  Impostazioni > Configurazione programma > Connessioni software > Connessioni:
+  - UDP inbound: aggiungi una connessione ADIF_MESSAGE sulla porta 2234
+  - Remote control: abilitala sulla porta 2241
+  (se usi gia' altre porte, mettile uguali nell'app)
+HRD Logbook
+  Tools > Configure > QSO Forwarding > UDP Receive: porta 2333, scegli il
+  log di destinazione.
+N1MM Logger+
+  QSO ADIF sulla porta 2333. Frequenza: Config > Configure Ports >
+  Broadcast Data > Radio, indirizzo 127.0.0.1:12060.
+Altro (UDP)
+  ADIF via UDP oppure formato WSJT-X "Logged ADIF" sulla porta che vuoi:
+  per Wavelog, GridTracker, UcxLog e programmi che leggono WSJT-X.
+"Prova collegamento" verifica la risposta di Log4OM e se arriva la frequenza.
+
+Se la decodifica non parte
+- Guarda il messaggio in alto accanto ad Avvia/Ferma: ora dice perche'
+  (microfono negato da Windows, scheda audio occupata, nessun ingresso).
+- Windows: Impostazioni > Privacy e sicurezza > Microfono: attiva
+  "Accesso al microfono" e "Consenti alle app desktop di accedere al microfono".
+- Pannello di controllo audio > Registrazione > scheda USB della radio >
+  Proprieta' > Avanzate: togli "Consenti alle applicazioni di assumere il
+  controllo esclusivo" se un altro programma la blocca.
+- Gli errori vengono scritti in %APPDATA%\DeepCW\cw-decoder.log
+
+Tutto gira in locale; la rete serve solo per il programma di log.
+
+Crediti
+DeepCW   https://github.com/e04/web-deep-cw-decoder  (MIT, (c) 2026 e04)
+HamNoise https://github.com/e04/HamNoise             (MIT, (c) 2026 e04)
