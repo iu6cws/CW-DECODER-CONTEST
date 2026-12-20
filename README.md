@@ -1,5 +1,7 @@
 # CW DECODER CONTEST for macOS (Apple Silicon)
 
+▶️ **Video:** [CW DECODER CONTEST on YouTube](https://www.youtube.com/watch?v=hDAAOa9f4e8)
+
 <img src="docs/icon.png" width="128" align="right" alt="CW DECODER CONTEST icon">
 
 **CW DECODER CONTEST** is a desktop app for Mac computers with Apple Silicon (M1–M4) that decodes Morse code (CW) in real time from your radio's USB audio interface, and adds everything you need to work a **CW contest**: a radio panel with CAT control, a contest log with dupe and multiplier check, a DX cluster band map, ESM and AutoSend, Cabrillo and ADIF export, QRZ.com and LoTW.
