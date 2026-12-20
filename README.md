@@ -76,9 +76,12 @@ Settings, logs and profiles from CW DECODER 1.x are kept: the app uses the same 
 - DeepCW and HamNoise © 2026 e04 (MIT).
 - CW DECODER CONTEST by IU6CWS. Made with AI Claude.
 
+## License
+PolyForm Noncommercial 1.0.0 – free for personal, amateur radio and other non-commercial use; commercial use only with the author's written permission. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
+
 73 de IU6CWS
 ## Support
-If you find this software useful, you can support its open-source development with a voluntary tip (no goods or services are provided in exchange):
+If you find this software useful, you can support its development with a voluntary tip (no goods or services are provided in exchange):
 
 [![Support IU6CWS on Ko-fi](https://shields.io)](https://ko-fi.com/iu6cws)
 
