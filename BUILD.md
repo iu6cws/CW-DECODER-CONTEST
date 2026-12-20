@@ -1,310 +1,312 @@
-# Ricompilare
+# Building
 
-    cd web && npm install && npm run build          # app web (DeepCW + hook HamNoise)
+Italian version: [BUILD.it.md](BUILD.it.md)
+
+    cd web && npm install && npm run build          # web app (DeepCW + HamNoise hook)
     cd ../app && rm -rf web && cp -r ../web/dist web && npm install
-    npx electron .                                   # prova
+    npx electron .                                   # test run
     npx @electron/packager . "CW DECODER CONTEST" --platform=darwin --arch=arm64 \
         --out=../out --icon=../icon/icon.icns --app-bundle-id=it.iu6cws.deepcw --extend-info=../icon/extend-info.plist
-    codesign --force --deep -s - "../out/CW DECODER-darwin-arm64/CW DECODER.app"   # sul Mac
+    codesign --force --deep -s - "../out/CW DECODER-darwin-arm64/CW DECODER.app"   # on the Mac
 
-Modifiche rispetto a DeepCW originale: `web/src/hooks/useDenoisedStream.ts` (nuovo),
-`web/src/Decoder.tsx` (controlli NR, instradamento), rimossi PWA/analytics/modello JA
-(non presente nel repository). `web/public/denoise-*` vengono da HamNoise.
+Changes from the original DeepCW: `web/src/hooks/useDenoisedStream.ts` (new),
+`web/src/Decoder.tsx` (NR controls, routing); PWA, analytics and the JA model were removed
+(not included in the repository). `web/public/denoise-*` come from HamNoise.
 
-## Modifiche 1.2.2 (decodifica)
+## Changes in 1.2.2 (decoding)
 
-- `web/src/utils/afc.ts`, `web/src/hooks/useAfc.ts` (nuovi): aggancio automatico
-  della frequenza (AFC). Finché non trova un segnale il decoder legge tutta la banda
-  400-1200 Hz; trovato il segnale usa il filtro stretto e lo segue. Un clic sul
-  waterfall aggancia la stazione cliccata. Impostazione "Aggancio automatico (AFC)".
-- `web/src/Decoder.tsx`: larghezza banda di default 150 Hz (nuova chiave
-  `decoder.filterWidth.v2`, così vale anche per chi aveva 800 salvato), selettore AFC.
-- `web/src/hooks/useStreamingDecode.ts`: spostare o stringere il filtro non butta più
-  l'audio in attesa di decodifica; si riparte da zero solo con un salto fuori dalla
-  banda precedente (cambio di stazione).
-- `web/src/i18n.ts`: testi AFC in italiano e inglese.
+- `web/src/utils/afc.ts`, `web/src/hooks/useAfc.ts` (new): automatic frequency
+  control (AFC). Until it finds a signal the decoder reads the whole 400-1200 Hz band;
+  once a signal is found it uses the narrow filter and follows it. A click on the
+  waterfall locks onto the clicked station. Setting "Automatic lock (AFC)".
+- `web/src/Decoder.tsx`: default bandwidth 150 Hz (new key
+  `decoder.filterWidth.v2`, so it also applies to users who had 800 saved), AFC selector.
+- `web/src/hooks/useStreamingDecode.ts`: moving or narrowing the filter no longer throws
+  away the audio waiting to be decoded; decoding restarts from scratch only after a jump
+  outside the previous band (change of station).
+- `web/src/i18n.ts`: AFC texts in Italian and English.
 
-## Modifiche 1.3.0 (keyer CW)
+## Changes in 1.3.0 (CW keyer)
 
-- `app/keyer.js` (nuovo): keyer software. Testo → Morse con timing PARIS, coda,
-  stop immediato, prosegni `<SK> <KN> <AR> <BT> <AS>`. Manipola alzando DTR o RTS.
-- `app/main.js`, `app/preload.js`: porta seriale con `serialport` (binari N-API già
-  inclusi per macOS arm64 e Windows x64), apertura con DTR/RTS subito bassi, tasto
-  sempre rilasciato alla chiusura dell'app. Canali IPC `keyer:*`.
-- `web/src/Keyer.tsx`, `web/src/hooks/useKeyer.ts` (nuovi): barra del keyer sotto il
-  testo (F1-F6, riga di scrittura con Invio, Esc ferma, WPM, nominativo) e sezione
-  "Keyer CW" nelle Impostazioni (porta, linea, mio nominativo, RST, numero, messaggi).
-- `web/src/StreamingTranscriptDisplay.tsx`: clic su un nominativo → campo {CALL}.
-- FTDX101MP: usare la porta USB "Standard" (la "Enhanced" resta a MacLoggerDX),
-  menu radio PC KEYING = DTR, BK-IN acceso.
+- `app/keyer.js` (new): software keyer. Text → Morse with PARIS timing, queue,
+  immediate stop, prosigns `<SK> <KN> <AR> <BT> <AS>`. Keys by raising DTR or RTS.
+- `app/main.js`, `app/preload.js`: serial port with `serialport` (N-API binaries
+  already included for macOS arm64 and Windows x64), opened with DTR/RTS low at once, key
+  always released when the app closes. IPC channels `keyer:*`.
+- `web/src/Keyer.tsx`, `web/src/hooks/useKeyer.ts` (new): keyer bar under the
+  text (F1-F6, typing line with Enter, Esc stops, WPM, callsign) and a
+  "CW keyer" section in Settings (port, line, my callsign, RST, serial number, messages).
+- `web/src/StreamingTranscriptDisplay.tsx`: click on a callsign → {CALL} field.
+- FTDX101MP: use the "Standard" USB port (the "Enhanced" one stays with MacLoggerDX),
+  radio menu PC KEYING = DTR, BK-IN on.
 
-## Modifiche 1.3.1
+## Changes in 1.3.1
 
-- Impostazioni su due colonne (a sinistra audio, rumore, decoder, aspetto; a destra
-  keyer CW). Sotto i 1150 px di larghezza finestra tornano su una colonna.
+- Settings in two columns (audio, noise, decoder and appearance on the left; CW keyer
+  on the right). Below 1150 px of window width they go back to one column.
 
-## Modifiche 1.4.0 (MacLoggerDX)
+## Changes in 1.4.0 (MacLoggerDX)
 
-- `app/mldx.js` (nuovo): ascolta il "UDP Broadcast" di MacLoggerDX (porta 9932) per
-  frequenza, banda e modo; se non arriva legge frequenza e modo via AppleScript.
-  Con AppleScript fa `lookup` del nominativo e registra il QSO (`setRSTS`, `setRSTR`,
-  `setNOTE`, `log`). Non avvia mai MacLoggerDX se è chiuso.
-- `icon/extend-info.plist`: `NSAppleEventsUsageDescription`, necessario perché macOS
-  chieda il permesso di comandare MacLoggerDX. Nel pacchetto: `--extend-info=../icon/extend-info.plist`.
-- `web/src/Keyer.tsx`: riga Nominativo / RST inv. / RST ric. / Note / Log QSO sempre
-  visibile; lookup automatico in MacLoggerDX quando il nominativo è valido;
-  Cmd+L registra; frequenza in alto (`RadioFrequency`).
+- `app/mldx.js` (new): listens to the MacLoggerDX "UDP Broadcast" (port 9932) for
+  frequency, band and mode; if nothing arrives it reads frequency and mode via AppleScript.
+  Through AppleScript it does a `lookup` of the callsign and logs the QSO (`setRSTS`, `setRSTR`,
+  `setNOTE`, `log`). It never starts MacLoggerDX if it is closed.
+- `icon/extend-info.plist`: `NSAppleEventsUsageDescription`, needed so that macOS
+  asks for permission to control MacLoggerDX. In the package: `--extend-info=../icon/extend-info.plist`.
+- `web/src/Keyer.tsx`: Callsign / RST sent / RST rcvd / Notes / Log QSO row always
+  visible; automatic lookup in MacLoggerDX when the callsign is valid;
+  Cmd+L logs; frequency at the top (`RadioFrequency`).
 
-## Modifiche 1.4.1 (Pile-up)
+## Changes in 1.4.1 (Pile-up)
 
-- `web/src/hooks/useSpectrogramRenderer.ts`: quando la finestra o il pannello cambiano
-  dimensione la cascata viene ridimensionata invece di ripartire nera.
-- `web/src/Decoder.tsx`: in Pile-up la barra log/keyer sta sotto la cascata, che si
-  accorcia della sua altezza; il pannello impostazioni resta intero a destra.
+- `web/src/hooks/useSpectrogramRenderer.ts`: when the window or the panel change
+  size, the waterfall is resized instead of restarting black.
+- `web/src/Decoder.tsx`: in Pile-up the log/keyer bar sits under the waterfall, which
+  gets shorter by its height; the settings panel stays whole on the right.
 
-## Modifiche 1.4.2
+## Changes in 1.4.2
 
-- Impostazioni uguali in Normale e Pile-up: in Pile-up banda, finestra, AFC e altezza
-  cascata restano visibili ma bloccate (sono automatiche).
-- Cambio Normale/Pile-up: la cascata riparte dal colore di sfondo, non nera.
+- Same settings in Normal and Pile-up: in Pile-up, band, window, AFC and waterfall
+  height stay visible but locked (they are automatic).
+- Switching Normal/Pile-up: the waterfall restarts from the background colour, not black.
 
-## Modifiche 1.4.3
+## Changes in 1.4.3
 
-- Pile-up: finestra regolabile 8/12/16/24 s (default 16, prima fissa a 8) dal menu
-  "Finestra". Più lunga = cascata più lenta e testo leggibile più a lungo.
+- Pile-up: adjustable window 8/12/16/24 s (default 16, previously fixed at 8) from the
+  "Window" menu. Longer = slower waterfall and text readable for longer.
   `const.ts`: `PILEUP_WINDOW_OPTIONS`, `DEFAULT_PILEUP_WINDOW_S`.
 
-## Modifiche 1.4.4
+## Changes in 1.4.4
 
-- Pile-up: lettere decodificate gialle in grassetto con bordo nero e riquadro scuro
-  dietro ogni lettera (`DecodeDisplay.tsx`, modalità textStroke).
+- Pile-up: decoded letters in bold yellow with a black outline and a dark box
+  behind each letter (`DecodeDisplay.tsx`, textStroke mode).
 
-## Modifiche 1.4.5
+## Changes in 1.4.5
 
-- Pulsanti per dimensione (A−/A+) e colore (crema, bianco, giallo, azzurro, verde,
-  arancione) del testo decodificato: in Normale accanto a "Copia testo", in Pile-up in
-  alto a destra sulla cascata. Valori salvati separatamente per le due modalità
+- Buttons for size (A−/A+) and colour (cream, white, yellow, light blue, green,
+  orange) of the decoded text: in Normal next to "Copy text", in Pile-up at the
+  top right of the waterfall. Values saved separately for the two modes
   (`TextStyle.tsx`, `const.ts` TEXT_COLORS, `PILEUP_FONT_SIZE_OPTIONS`).
 
-## Modifiche 1.4.6
+## Changes in 1.4.6
 
-- Dimensione e colore del testo decodificato spostati in Impostazioni > Aspetto, sotto
-  "Altezza waterfall" (valgono per la modalità attiva). Nove colori: aggiunti rosso,
-  rosa e viola.
+- Size and colour of the decoded text moved to Settings > Appearance, under
+  "Waterfall height" (they apply to the active mode). Nine colours: red,
+  pink and purple added.
 
-## Modifiche 1.5.0 (modello riallenato sui contest)
+## Changes in 1.5.0 (model retrained for contests)
 
-- `web/public/models/en_contest/model_en_contest.onnx` (nuovo): modello inglese DeepCW
-  riallenato (fine-tuning, 3000 passi, CTC + vincolo KL verso l'originale) su clip CW
-  simulate: contest, pile-up, flutter polare, QSB, chirp, drift, QRN, stazioni vicine,
-  16-45 WPM, anche testo da QSO normale. Stessi ingressi/uscite dell'originale (65 bin, 42 classi).
-- Impostazioni > "Modello decoder": Originale DeepCW / Contest (riallenato IU6CWS).
-  Chiave `decoder.englishModel`. Cambiando modello il worker di inferenza si ricarica.
-  File toccati: `utils/inferenceProtocol.ts` (messaggio `setEnglishModel`),
+- `web/public/models/en_contest/model_en_contest.onnx` (new): DeepCW English model
+  retrained (fine-tuning, 3000 steps, CTC + KL constraint towards the original) on simulated
+  CW clips: contests, pile-ups, polar flutter, QSB, chirp, drift, QRN, nearby stations,
+  16-45 WPM, also normal QSO text. Same inputs/outputs as the original (65 bins, 42 classes).
+- Settings > "Decoder model": Original DeepCW / Contest (retrained by IU6CWS).
+  Key `decoder.englishModel`. Changing the model reloads the inference worker.
+  Files touched: `utils/inferenceProtocol.ts` (message `setEnglishModel`),
   `workers/inferenceWorker.ts`, `utils/inference.ts` (`setEnglishModelChoice`),
-  `Decoder.tsx`, `i18n.ts`. Il Pile-up continua a usare il modello stretto originale.
-- Larghezza banda: aggiunte 50 e 75 Hz (default invariato 150 Hz).
-- Strumenti di allenamento e misura in `training/` (vedi `training/LEGGIMI.md`).
+  `Decoder.tsx`, `i18n.ts`. Pile-up keeps using the original narrow model.
+- Bandwidth: 50 and 75 Hz added (default still 150 Hz).
+- Training and measurement tools in `training/` (see `training/LEGGIMI.md`).
 
-## Modifiche 1.6.0 (Windows: nome e programmi di log via UDP)
+## Changes in 1.6.0 (Windows: name and logging programs via UDP)
 
-- Anche su Windows l'app si chiama "CW DECODER CONTEST" (`app/main.js` APP_NAME). Le
-  impostazioni restano nella cartella dati "DeepCW", quindi non si perdono.
-- `app/netlog.js` (nuovo, solo Windows): stessa interfaccia di `mldx.js`.
-  QSO in ADIF via UDP (o messaggio WSJT-X "Logged ADIF" tipo 12); frequenza dai
-  pacchetti RadioInfo stile N1MM (porta 12060); Log4OM Remote control (2241):
-  GetRadioStatus, SetCallsign, WorkedBefore, Alive, ClearUI. Preset: Log4OM
-  (ADIF 2234), HRD Logbook (2333), N1MM Logger+ (2333), Altro. Configurazione in
-  `%APPDATA%\DeepCW\logger.json`; canali IPC `logger:*`.
-- `web/src/Keyer.tsx`: `LoggerSettingsPanel` (Impostazioni > Programma di log,
-  solo Windows), "già collegato" accanto al nominativo, Ctrl+L su Windows.
-  Testi con segnaposto `{LOG}` al posto di "MacLoggerDX" (`i18n.ts`).
-- Pacchetto Windows:
+- On Windows too the app is called "CW DECODER CONTEST" (`app/main.js` APP_NAME). The
+  settings stay in the "DeepCW" data folder, so they are not lost.
+- `app/netlog.js` (new, Windows only): same interface as `mldx.js`.
+  QSOs in ADIF via UDP (or WSJT-X "Logged ADIF" message, type 12); frequency from
+  N1MM-style RadioInfo packets (port 12060); Log4OM Remote control (2241):
+  GetRadioStatus, SetCallsign, WorkedBefore, Alive, ClearUI. Presets: Log4OM
+  (ADIF 2234), HRD Logbook (2333), N1MM Logger+ (2333), Other. Configuration in
+  `%APPDATA%\DeepCW\logger.json`; IPC channels `logger:*`.
+- `web/src/Keyer.tsx`: `LoggerSettingsPanel` (Settings > Logging program,
+  Windows only), "worked before" next to the callsign, Ctrl+L on Windows.
+  Texts use the placeholder `{LOG}` instead of "MacLoggerDX" (`i18n.ts`).
+- Windows package:
       npx @electron/packager . "CW DECODER CONTEST" --platform=win32 --arch=x64 \
           --out=../out --icon=../icon/icon.ico --app-version=1.6.0
 
-## Modifiche 1.6.1
+## Changes in 1.6.1
 
-- `web/src/Decoder.tsx`: se `getUserMedia` fallisce l'errore non viene più ignorato:
-  messaggio chiaro nella barra (microfono negato, scheda occupata, nessun ingresso);
-  se il dispositivo salvato non c'è più riprova con quello predefinito.
-  Nome "CW DECODER CONTEST" anche nella barra e nel titolo su Windows.
-- `app/main.js`: errori della pagina, dei worker e crash scritti in
-  `cw-decoder.log` nella cartella dati (Windows: `%APPDATA%\DeepCW`).
+- `web/src/Decoder.tsx`: if `getUserMedia` fails the error is no longer ignored:
+  clear message in the bar (microphone denied, sound card busy, no input);
+  if the saved device is gone it retries with the default one.
+  Name "CW DECODER CONTEST" also in the bar and in the title on Windows.
+- `app/main.js`: page errors, worker errors and crashes written to
+  `cw-decoder.log` in the data folder (Windows: `%APPDATA%\DeepCW`).
 
-## Modifiche 1.7.0 (decodifica, contest, rotore, distribuzione)
+## Changes in 1.7.0 (decoding, contests, rotator, distribution)
 
-Compilare: `bash build-mac.sh` (app firmata ad hoc + zip con ditto in `out/`) e
-`bash build-win.sh` (zip per Windows). Le release su GitHub: zip chiamati
-`CW-DECODER-CONTEST-<versione>-mac-arm64.zip` e `CW-DECODER-CONTEST-<versione>-win-x64.zip`
-(l'avviso aggiornamenti legge la versione dal nome del file).
+Build: `bash build-mac.sh` (ad hoc signed app + zip made with ditto in `out/`) and
+`bash build-win.sh` (zip for Windows). GitHub releases: zips named
+`CW-DECODER-CONTEST-<version>-mac-arm64.zip` and `CW-DECODER-CONTEST-<version>-win-x64.zip`
+(the update notice reads the version from the file name).
 
-Decodifica
-- `utils/textDecoder.ts`: confidenza di ogni carattere = exp(log-probabilità
-  massima) sui fotogrammi del carattere (i modelli finiscono con LogSoftmax).
-  `utils/renderText.tsx`: sotto 0,85 il carattere è più tenue, sotto 0,7 di più
-  (soglie misurate sul contest simulato II9P, vedi training/).
-- `utils/morse.ts`, `hooks/useSignalMeter.ts`: WPM dai tempi dei caratteri
-  (errore mediano 0,4 WPM sul contest simulato), S/N con la stima dell'AFC.
-  Pile-up: WPM (mediana tra caratteri vicini) e dB accanto a ogni stazione.
+Decoding
+- `utils/textDecoder.ts`: confidence of each character = exp(maximum
+  log-probability) over the character's frames (the models end with LogSoftmax).
+  `utils/renderText.tsx`: below 0.85 the character is dimmer, below 0.7 even more
+  (thresholds measured on the simulated II9P contest, see training/).
+- `utils/morse.ts`, `hooks/useSignalMeter.ts`: WPM from character timing
+  (median error 0.4 WPM on the simulated contest), S/N from the AFC estimate.
+  Pile-up: WPM (median of nearby characters) and dB next to each station.
 - `Station.tsx` `ReplayControls`, `hooks/useStationTools.ts` `useReplayBuffer`:
-  memoria degli ultimi 32 s; riascolto col filtro passa-banda del decoder e
-  ridecodifica con modello attuale, altro modello (chiave `en_alt` nel worker) e
-  filtro 50 Hz.
+  memory of the last 32 s; replay through the decoder's band-pass filter and
+  re-decode with the current model, the other model (key `en_alt` in the worker) and
+  a 50 Hz filter.
 
-Contest e DX
-- `public/data/cty.json` da cty.dat (AD1C) con `tools/gen_cty.py`;
-  `public/data/MASTER.SCP` da supercheckpartial.com. `utils/dx.ts`: paese,
-  locatore → coordinate, direzione e distanza, SCP (parziale e a una lettera).
-  "Aggiorna SCP" scarica il file nella cartella dati (`app/update.js`).
-- `utils/exchange.ts`: nominativo, RST e numero dal testo dopo l'ultimo QSO.
-- `hooks/useStation.ts`: impostazioni (locatore, rotore, tono CW, lato, ESM,
-  CQ auto, velocità agganciata...), doppi della gara per banda (localStorage
+Contests and DX
+- `public/data/cty.json` from cty.dat (AD1C) with `tools/gen_cty.py`;
+  `public/data/MASTER.SCP` from supercheckpartial.com. `utils/dx.ts`: country,
+  locator → coordinates, bearing and distance, SCP (partial and one-letter).
+  "Update SCP" downloads the file into the data folder (`app/update.js`).
+- `utils/exchange.ts`: callsign, RST and number from the text after the last QSO.
+- `hooks/useStation.ts`: settings (locator, rotator, CW pitch, sideband, ESM,
+  auto CQ, matched speed...), contest dupes per band (localStorage
   `contest.worked.v1`).
-- `app/rotor.js`: rotctld (`P az 0`, `p`), canali IPC `rotor:*`.
-- Campo Nr ric.; il numero inviato cresce solo alla registrazione del QSO.
-  MacLoggerDX: `setRCVD` + note "TX/RX"; ADIF: STX/SRX e STX_STRING/SRX_STRING.
+- `app/rotor.js`: rotctld (`P az 0`, `p`), IPC channels `rotor:*`.
+- Received number field; the sent number increases only when the QSO is logged.
+  MacLoggerDX: `setRCVD` + "TX/RX" notes; ADIF: STX/SRX and STX_STRING/SRX_STRING.
 
-Radio e keyer
-- Battimento zero (doppio clic sul waterfall o pulsante): MacLoggerDX
+Radio and keyer
+- Zero beat (double click on the waterfall or button): MacLoggerDX
   `setVFOandMode "14.02550 CW"`; Log4OM `SetRxFrequency`/`SetTxFrequency` (Hz).
-  Nuova frequenza = radio + (tono sentito − tono CW), al contrario in CW-L/CW-R.
-- ESM, CQ automatico, velocità del keyer uguale alla stazione (`Keyer.tsx`).
+  New frequency = radio + (heard tone − CW pitch), the other way round in CW-L/CW-R.
+- ESM, automatic CQ, keyer speed matched to the station (`Keyer.tsx`).
 
-Pile-up: storia del testo
-- `hooks/usePileupHistory.ts`, `PileupOverlay.tsx`: a sinistra della cascata, un
-  riquadro per stazione all'altezza della sua frequenza con le ultime parole
-  (fino a 220 caratteri, ultime 3 righe). Ogni lettera ha il suo istante preciso
-  (conteggio dei campioni audio, `totalSamples` in `useAudioProcessing.ts`,
-  `timing` in `usePileupDecode.ts`): entra quando è lontana almeno 2 s dal bordo
-  e solo se più recente dell'ultima presa, così le finestre sovrapposte non la
-  ripetono. Spazi tra le parole dalla pausa in punti Morse. Nominativi cliccabili.
+Pile-up: text history
+- `hooks/usePileupHistory.ts`, `PileupOverlay.tsx`: to the left of the waterfall, one
+  box per station at the height of its frequency with its last words
+  (up to 220 characters, last 3 lines). Each letter has its exact time
+  (count of audio samples, `totalSamples` in `useAudioProcessing.ts`,
+  `timing` in `usePileupDecode.ts`): it is added when it is at least 2 s from the edge
+  and only if newer than the last one taken, so overlapping windows do not
+  repeat it. Spaces between words from the pause in Morse dots. Clickable callsigns.
 
-Distribuzione
-- `app/update.js`: all'avvio legge le release GitHub e mostra "Nuova versione"
-  se c'è uno zip più recente per la piattaforma (non scarica niente).
-- `build-mac.sh`: firma ad hoc e `ditto -c -k --sequesterRsrc --keepParent`.
+Distribution
+- `app/update.js`: at start-up it reads the GitHub releases and shows "New version"
+  if there is a newer zip for the platform (it downloads nothing).
+- `build-mac.sh`: ad hoc signature and `ditto -c -k --sequesterRsrc --keepParent`.
 
-## Modifiche 1.8.0 (testo più pulito)
+## Changes in 1.8.0 (cleaner text)
 
-Idee prese dal confronto con CW Shack di YO6UI (GPL-3); il codice è scritto da
-zero per il decoder neurale, nessuna riga copiata.
+Ideas taken from a comparison with CW Shack by YO6UI (GPL-3); the code is written from
+scratch for the neural decoder, no line copied.
 
-Correzione del testo
-- `web/src/utils/textCorrector.ts` (nuovo): divide le parole attaccate
-  (F5OKBF5OKB → F5OKB F5OKB, CMTCQDE → CMT CQ DE, IU0OYTK → IU0OYT K) e
-  riunisce i nominativi spezzati (IU0 OYT → IU0OYT). Punteggio dei pezzi: parole
-  CW, RST, nominativi noti (SCP, il mio, già sentiti da soli 2 volte), forma da
-  nominativo; divisione migliore con programmazione dinamica. Regole prudenti:
-  una parola con la forma di un nominativo si divide solo se dentro c'è un
-  nominativo noto; al massimo un pezzo sconosciuto, mai accanto a un nominativo.
-  Numero dopo il rapporto in cifre (5NN T41 → 5NN 041). Testo e tempi dei
-  caratteri restano allineati (riascolto e confidenza funzionano).
-- `web/src/hooks/useTranscriptSegments.ts` (nuovo): applica correzione e righe
-  ai segmenti; ricorregge solo gli ultimi 40, gli altri dalla cache. I segmenti
-  originali restano per WPM e riascolto. Copia testo con righe e ora.
-- Impostazioni "Correggi parole attaccate e nominativi spezzati"
-  (`decoder.autoCorrect`) e "A capo con l'ora quando cambia stazione"
-  (`decoder.lineBreaks`), entrambe accese.
+Text correction
+- `web/src/utils/textCorrector.ts` (new): splits words run together
+  (F5OKBF5OKB → F5OKB F5OKB, CMTCQDE → CMT CQ DE, IU0OYTK → IU0OYT K) and
+  joins split callsigns (IU0 OYT → IU0OYT). Scoring of the pieces: CW
+  words, RST, known callsigns (SCP, mine, already heard alone twice), callsign
+  shape; best split with dynamic programming. Cautious rules:
+  a word shaped like a callsign is split only if it contains a known
+  callsign; at most one unknown piece, never next to a callsign.
+  Number after the report in digits (5NN T41 → 5NN 041). Text and character
+  timing stay aligned (replay and confidence keep working).
+- `web/src/hooks/useTranscriptSegments.ts` (new): applies correction and line breaks
+  to the segments; re-corrects only the last 40, the others come from the cache. The original
+  segments are kept for WPM and replay. Copy text with lines and time.
+- Settings "Fix words run together and split callsigns"
+  (`decoder.autoCorrect`) and "New line with the time when the station changes"
+  (`decoder.lineBreaks`), both on.
 
-A capo al cambio di stazione
-- `web/src/utils/cwAnalysis.ts` (nuovo): per ogni segmento tono (picco nello
-  spettro medio, interpolato), durata del punto e peso linea/punto (inviluppo
-  sul tono, soglia a metà ampiezza, due gruppi sul log della durata), livello.
-  Riga nuova se rispetto alla stazione di prima: tono ≥ 15 Hz, velocità ≥ ×1,25,
-  peso ≥ ×1,35, oppure due indizi deboli insieme (8 Hz, ×1,12, ×1,18, 8 dB).
-  Velocità e peso contano solo con segnale ≥ 14 dB sopra il rumore vicino.
-  Riga nuova anche dopo 8 s di silenzio o un salto di frequenza.
-- `useStreamingDecode.ts`: ogni segmento ha `wallTime`, `startSample` (posizione
-  assoluta, anche l'audio scartato conta come tempo) e `stats`.
-- `StreamingTranscriptDisplay.tsx`: a capo con l'ora UTC (classe `line-time`),
-  il suggerimento dice perché.
+New line on change of station
+- `web/src/utils/cwAnalysis.ts` (new): for each segment, pitch (peak in the
+  average spectrum, interpolated), dot length and dash/dot weight (envelope
+  on the tone, threshold at half amplitude, two groups on the log of the duration), level.
+  New line if, compared with the previous station: pitch ≥ 15 Hz, speed ≥ ×1.25,
+  weight ≥ ×1.35, or two weak hints together (8 Hz, ×1.12, ×1.18, 8 dB).
+  Speed and weight count only with a signal ≥ 14 dB above the nearby noise.
+  New line also after 8 s of silence or a frequency jump.
+- `useStreamingDecode.ts`: each segment has `wallTime`, `startSample` (absolute
+  position, discarded audio also counts as time) and `stats`.
+- `StreamingTranscriptDisplay.tsx`: new line with the UTC time (class `line-time`),
+  the tooltip says why.
 
 S/N
-- Prima era misurato sull'audio dopo HamNoise (con "Ascolto + decoder"): il
-  rumore sparisce e uscivano 55-60 dB. Ora `useSignalMeter` legge un buffer a
-  parte con l'audio della radio e `measureToneSnr`: potenza del tono a tasto
-  abbassato (90° percentile) contro la mediana del rumore fra 80 e 300 Hz di
-  distanza, meno i 5 dB che dà il solo rumore.
-- Finestra 3 s (`DECODE_WINDOW_OPTIONS` in `const.ts`): cascata e lettere sotto la
-  cascata scorrono il doppio più veloci che a 6 s. Non si può scendere sotto:
-  AFC e S/N usano gli ultimi 3 s del buffer.
-- Cascata nitida (`hooks/useSpectrogramRenderer.ts`, impostazione "Stile cascata",
-  chiave `ui.sharpWaterfall`, accesa): per ogni colonna solo i picchi dello
-  spettro, disegnati come riga di 5 pixel alla frequenza interpolata; fondo di
-  rumore tolto (30° percentile, soglia 8 dB); per ogni frequenza si ricorda il
-  livello del tasto abbassato e si disegna solo sopra -6 dB, così punti e linee
-  restano separati. FFT invariata (4096): due stazioni a 60 Hz restano distinte.
-  "Classica" rimette la cascata di prima.
-- Pile-up, stazione decodificata due volte (`findEchoTracks` in `utils/cwAnalysis.ts`,
-  usata da `hooks/usePileupDetection.ts`): una stazione forte compariva anche a
-  un'altra frequenza (es. 775 e 1775 Hz, armonica/immagine/distorsione della
-  catena audio) con lo stesso testo. Ogni secondo si confronta l'inviluppo di
-  ogni traccia sugli ultimi 6 s: correlazione ≥ 0,75 con un'altra traccia almeno
-  10 dB più forte → è una copia e si nasconde.
-- Cascata nitida: un picco si disegna solo se c'era un picco vicino (±1 bin)
-  anche nella colonna prima: spariscono i puntini di rumore e i trattini
-  verticali del clic del tasto.
-- Pile-up: S/N di ogni stazione misurato sull'audio della radio (`measureToneSnr`,
-  ±20 Hz, ogni 1,5 s, prop `snrOverride` di `PileupOverlay`): prima, con HamNoise
-  su "Ascolto + decoder", segnava 50-90 dB anche senza segnale.
-- Cascata nitida: la regola "picco anche nella colonna prima" vale solo con
-  colonne ≤ 25 ms; con finestre lunghe (Pile-up) un punto occupa 1-2 colonne.
-- Correttore: più parole intere comuni nei QSO (ANTENNA, WINDOM, CONTEST...); le
-  parole di due lettere che stanno anche dentro parole normali (IN, ON, OM, OP,
-  MY, IS...) valgono poco; senza cifre servono due parole sicure (ANTON resta
-  intero). Frammenti di 1-2 lettere ammessi solo vicino a rapporti/numeri:
+- It used to be measured on the audio after HamNoise (with "Listen + decoder"): the
+  noise disappears and it showed 55-60 dB. Now `useSignalMeter` reads a separate
+  buffer with the radio audio and `measureToneSnr`: tone power with the key
+  down (90th percentile) against the median noise 80 to 300 Hz away,
+  minus the 5 dB that noise alone gives.
+- 3 s window (`DECODE_WINDOW_OPTIONS` in `const.ts`): waterfall and letters under the
+  waterfall scroll twice as fast as at 6 s. It cannot go lower:
+  AFC and S/N use the last 3 s of the buffer.
+- Sharp waterfall (`hooks/useSpectrogramRenderer.ts`, setting "Waterfall style",
+  key `ui.sharpWaterfall`, on): for each column only the peaks of the
+  spectrum, drawn as a 5-pixel line at the interpolated frequency; noise floor
+  removed (30th percentile, 8 dB threshold); for each frequency the key-down
+  level is remembered and only signals above -6 dB are drawn, so dots and dashes
+  stay separate. FFT unchanged (4096): two stations 60 Hz apart stay distinct.
+  "Classic" restores the previous waterfall.
+- Pile-up, station decoded twice (`findEchoTracks` in `utils/cwAnalysis.ts`,
+  used by `hooks/usePileupDetection.ts`): a strong station also appeared at
+  another frequency (e.g. 775 and 1775 Hz, harmonic/image/distortion of the
+  audio chain) with the same text. Every second the envelope of
+  each track over the last 6 s is compared: correlation ≥ 0.75 with another track at least
+  10 dB stronger → it is a copy and is hidden.
+- Sharp waterfall: a peak is drawn only if there was a nearby peak (±1 bin)
+  in the previous column too: noise dots and vertical
+  key-click dashes disappear.
+- Pile-up: S/N of each station measured on the radio audio (`measureToneSnr`,
+  ±20 Hz, every 1.5 s, prop `snrOverride` of `PileupOverlay`): before, with HamNoise
+  on "Listen + decoder", it showed 50-90 dB even with no signal.
+- Sharp waterfall: the "peak in the previous column too" rule applies only with
+  columns ≤ 25 ms; with long windows (Pile-up) a dot takes 1-2 columns.
+- Corrector: more whole words common in QSOs (ANTENNA, WINDOM, CONTEST...); the
+  two-letter words that also occur inside normal words (IN, ON, OM, OP,
+  MY, IS...) score low; without digits two sure words are needed (ANTON stays
+  whole). Fragments of 1-2 letters allowed only next to reports/numbers:
   YURRST579H → Y UR RST 579 H, UFBHEREIN → UFB HERE IN.
-- A capo: con segnali deboli (sotto 12 dB sopra il rumore vicino) non si va a
-  capo per "altra stazione" (tono e tempi ballano, il picco salta sulle stazioni
-  vicine) e una riga con meno di 8 caratteri non si chiude per questo motivo.
-  Restano le righe nuove dopo 8 s di pausa o un cambio di frequenza.
-- Cascata nitida senza segnale: si vedevano tanti trattini verdi (residui di
-  rumore, soprattutto dopo HamNoise, bassi ma "appuntiti" rispetto al fondo).
-  Ora un picco si disegna solo sopra -66 dBFS (la classica parte da -70) e
-  arriva a piena intensità 8 dB più su: senza segnale resta buia come la classica.
-- Cascata nitida con HamNoise: la stazione appariva più debole, spezzata e
-  ondulata rispetto alla classica. Ora:
-  - luminosità come la classica (-70 dB nero, -30 dB pieno), al posto della
-    soglia assoluta -66 dB;
-  - isteresi: si accende a -6 dB dal livello del tasto abbassato, resta accesa
-    fino a -12 dB (QSB e HamNoise non spezzano le linee);
-  - posizione del tono smussata e ricordata anche fra un segno e l'altro
-    (`lastPos`): punti e linee della stessa stazione sulla stessa riga dritta.
-- Cascata nitida senza HamNoise: il rumore vero della radio (sopra -70 dB)
-  appariva come trattini corti. Soglia sul fondo della colonna da 8 a 12 dB:
-  sul simulatore il rumore passa da 1906 pixel accesi a 102, e una stazione
-  debole (circa 12 dB sotto quella forte) resta visibile.
+- New line: with weak signals (less than 12 dB above the nearby noise) there is no new
+  line for "another station" (pitch and timing wobble, the peak jumps to nearby
+  stations) and a line shorter than 8 characters is not closed for this reason.
+  New lines after 8 s of pause or a change of frequency remain.
+- Sharp waterfall with no signal: many green dashes were visible (noise
+  residue, especially after HamNoise, low but "spiky" compared with the floor).
+  Now a peak is drawn only above -66 dBFS (the classic one starts at -70) and
+  reaches full intensity 8 dB higher: with no signal it stays dark like the classic one.
+- Sharp waterfall with HamNoise: the station looked weaker, broken and
+  wavy compared with the classic one. Now:
+  - brightness like the classic one (-70 dB black, -30 dB full), instead of the
+    absolute -66 dB threshold;
+  - hysteresis: it turns on at -6 dB from the key-down level and stays on
+    down to -12 dB (QSB and HamNoise do not break the lines);
+  - tone position smoothed and remembered between one element and the next
+    (`lastPos`): dots and dashes of the same station on the same straight line.
+- Sharp waterfall without HamNoise: the real radio noise (above -70 dB)
+  showed as short dashes. Threshold on the column floor raised from 8 to 12 dB:
+  on the simulator the noise goes from 1906 lit pixels to 102, and a weak
+  station (about 12 dB below the strong one) stays visible.
 
-## Modifiche 1.9.0 (CAT e nuova interfaccia)
+## Changes in 1.9.0 (CAT and new interface)
 
-- Controllo CAT diretto della radio (`app/cat.js`): Yaesu (FTDX101, FTDX10, FT-991A, FT-710…), Kenwood/Elecraft, Icom CI-V (IC-7300, IC-7610…) su porta seriale, oppure Hamlib `rigctld` via TCP (porta 4532).
-  Legge frequenza, modo e S-meter 4 volte al secondo; il battimento zero sposta la radio via CAT (senza passare dal programma di log).
-  All'apertura della porta DTR e RTS vengono abbassati subito, per non andare in trasmissione. La porta CAT non può essere la stessa del keyer.
-  Opzione "Linea RTS alta" per le radio con il menu CAT RTS attivo (FTDX101: senza RTS alto non risponde).
-  Porta scrivibile a mano ("Altra porta…"), per esempio la porta virtuale di MacLoggerDX.
-  Impostazioni salvate in `cat.json` nella cartella dati dell'app.
-- Barra in alto a moduli: Avvia/Ferma, modo Normale/Pile-up, frequenza con banda/modo/CAT, S-meter, HamNoise, stato, ora UTC, comandi (⌘K) e impostazioni. Si compatta sulle finestre strette.
-- Striscia del segnale sotto la cascata: tono con blocco AFC, WPM, S/N con barra, battimento zero, riascolto/ridecodifica, copia, cancella.
-- Impostazioni in schede: Audio, Decoder, Radio (CAT + programma di log), Keyer, Stazione, Aspetto.
-- Cascata: scala in Hz, banda del filtro con maniglie da trascinare, controlli rapidi (larghezza, finestra, colori, nitida/classica), 5 schemi di colore (classico, ambra, verde, viridis, grigio), nominativi sulle tracce in Pile-up.
-- Testo: nominativi evidenziati a etichetta, caratteri incerti più tenui o colorati (giallo/rosso).
-- Area QSO in stile fldigi: messaggi, scrittura, TX e sotto il log del QSO.
-- Temi Notte, Fosfori verdi, Fosfori ambra, Giorno (chiaro); procedura guidata al primo avvio; palette dei comandi ⌘K / Ctrl+K e scorciatoie (⌘, impostazioni, ⌘1/⌘2 modo, ⌘E avvia/ferma, ⌘J battimento zero).
-- Registro delle sessioni: il testo decodificato viene salvato con ora UTC e frequenza in `sessioni/AAAA-MM-GG.txt` nella cartella dati dell'app (si può spegnere nella scheda Decoder).
+- Direct CAT control of the radio (`app/cat.js`): Yaesu (FTDX101, FTDX10, FT-991A, FT-710…), Kenwood/Elecraft, Icom CI-V (IC-7300, IC-7610…) over a serial port, or Hamlib `rigctld` over TCP (port 4532).
+  Reads frequency, mode and S-meter 4 times a second; zero beat moves the radio via CAT (without going through the logging program).
+  When the port opens, DTR and RTS are lowered at once so the radio does not go into transmit. The CAT port cannot be the same as the keyer's.
+  Option "RTS line high" for radios with the CAT RTS menu enabled (FTDX101: it does not answer without RTS high).
+  Port can be typed by hand ("Other port…"), for example the MacLoggerDX virtual port.
+  Settings saved in `cat.json` in the app's data folder.
+- Modular top bar: Start/Stop, Normal/Pile-up mode, frequency with band/mode/CAT, S-meter, HamNoise, status, UTC time, commands (⌘K) and settings. It compacts on narrow windows.
+- Signal strip under the waterfall: pitch with AFC lock, WPM, S/N with bar, zero beat, replay/re-decode, copy, clear.
+- Settings in tabs: Audio, Decoder, Radio (CAT + logging program), Keyer, Station, Appearance.
+- Waterfall: Hz scale, filter band with draggable handles, quick controls (width, window, colours, sharp/classic), 5 colour schemes (classic, amber, green, viridis, grey), callsigns on the tracks in Pile-up.
+- Text: callsigns highlighted as labels, uncertain characters dimmer or coloured (yellow/red).
+- fldigi-style QSO area: messages, typing, TX and the QSO log below.
+- Themes Night, Green phosphor, Amber phosphor, Day (light); setup wizard on first start; command palette ⌘K / Ctrl+K and shortcuts (⌘, settings, ⌘1/⌘2 mode, ⌘E start/stop, ⌘J zero beat).
+- Session log: the decoded text is saved with UTC time and frequency in `sessioni/YYYY-MM-DD.txt` in the app's data folder (can be turned off in the Decoder tab).
 
-## Modifiche 2.0.1 (Log e DX cluster anche nei QSO normali)
+## Changes in 2.0.1 (Log and DX cluster in normal QSOs too)
 
-- La finestra Log / DX cluster (`web/src/ContestDock.tsx`) c'è anche in modalità QSO
-  normale, senza contest scelto: titolo "Log QSO · DX cluster", niente RUN/S&P né
-  riepilogo per banda. Controllo del nominativo con paese, bande già fatte,
-  "GIÀ COLLEGATO" sulla banda e "NUOVO PAESE" (DXCC mai collegato); log con RST
-  inviato/ricevuto (ricevuto e nominativo correggibili con doppio clic, nota nel
-  suggerimento della riga); attività in banda dal DX cluster con i paesi nuovi in
-  evidenza, clic per andare in frequenza.
-- `web/src/hooks/useQsoLog.ts` (nuovo): log dei QSO normali (chiave `qso.log`, ultimi
-  5000). `Keyer.tsx`: "Log QSO" fuori dal contest aggiunge il QSO anche qui; programma
-  di log, file ADIF e UDP restano come prima.
-- Pulsante "Log/DX" nella barra in alto, voce nella palette e ⌘D / Ctrl+D per mostrare
-  o nascondere la finestra (chiave `dock.normal`, accesa di serie). In contest la
-  finestra resta sempre visibile come prima.
+- The Log / DX cluster window (`web/src/ContestDock.tsx`) is now available in normal QSO
+  mode too, with no contest selected: title "QSO log · DX cluster", no RUN/S&P and no
+  per-band summary. Callsign check with country, bands already worked,
+  "WORKED BEFORE" on the band and "NEW COUNTRY" (DXCC never worked); log with RST
+  sent/received (received and callsign editable with a double click, note in the
+  row's tooltip); band activity from the DX cluster with new countries
+  highlighted, click to go to the frequency.
+- `web/src/hooks/useQsoLog.ts` (new): log of normal QSOs (key `qso.log`, last
+  5000). `Keyer.tsx`: "Log QSO" outside a contest also adds the QSO here; logging
+  program, ADIF file and UDP work as before.
+- "Log/DX" button in the top bar, entry in the palette and ⌘D / Ctrl+D to show
+  or hide the window (key `dock.normal`, on by default). In a contest the
+  window stays always visible as before.

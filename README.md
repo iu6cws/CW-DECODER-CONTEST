@@ -83,7 +83,7 @@ bash build-mac.sh     # macOS Apple Silicon -> out/CW-DECODER-CONTEST-<version>-
 bash build-win.sh     # Windows x64 (built on the Mac)
 ```
 
-Requires Node.js and npm. Details and change history (in Italian): [BUILD.md](BUILD.md).
+Requires Node.js and npm. Details and change history: [BUILD.md](BUILD.md) (Italian: [BUILD.it.md](BUILD.it.md)).
 
 ## Credits
 - DeepCW and HamNoise © 2026 e04 (MIT).
