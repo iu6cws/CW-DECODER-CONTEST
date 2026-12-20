@@ -20,10 +20,21 @@ Built by **IU6CWS** (Damian), JN72ib. ☕ [Buy me a Coffee](https://ko-fi.com/iu
 Get the latest version from [Releases](https://github.com/iu6cws/CW-DECODER-CONTEST/releases):
 
 - **macOS Apple Silicon:** `CW-DECODER-CONTEST-2.0.0-mac-arm64.zip`. Unzip and drag **CW DECODER CONTEST.app** into Applications. See [mac-README.txt](mac-README.txt) / [mac-LEGGIMI.txt](mac-LEGGIMI.txt).
+- **Windows 64-bit:** `CW-DECODER-CONTEST-2.0.1-win-x64.zip`. Unzip anywhere and run **CW DECODER CONTEST.exe**.
 
 The app tells you when a newer release is out (a notification and a bar at the top, with Download / Later / Skip this version).
 
 Settings, logs and profiles from CW DECODER 1.x are kept: the app uses the same data folder.
+
+## What's new in 2.0.1
+
+### QSO log and DX cluster in normal QSO mode
+- The log / DX cluster window is now available in normal QSO mode too, not only during a contest.
+- Callsign check with country and zones, bands already worked, **WORKED** on the current band and **NEW COUNTRY** for a DXCC entity you have never worked.
+- Log of your normal QSOs (UTC, band, frequency, callsign, RST sent and received) that you can search, correct and delete from; the note shows on the row.
+- DX cluster activity with new countries highlighted; one click tunes the radio and fills in the call.
+- **Log/DX** button in the top bar, ⌘D / Ctrl+D and the command palette to show or hide the window.
+- QSOs still go to your logging program, the ADIF file and UDP as before. Contest mode is unchanged.
 
 ## What's new in 2.0.0
 
