@@ -19,7 +19,7 @@ Built by **IU6CWS** (Damian), JN72ib. ☕ [Buy me a Coffee](https://ko-fi.com/iu
 
 Get the latest version from [Releases](https://github.com/iu6cws/CW-DECODER-CONTEST/releases):
 
-- **macOS Apple Silicon:** `CW-DECODER-CONTEST-2.0.0-mac-arm64.zip`. Unzip and drag **CW DECODER CONTEST.app** into Applications. See [mac-README.txt](mac-README.txt) / [mac-LEGGIMI.txt](mac-LEGGIMI.txt).
+- **macOS Apple Silicon:** `CW-DECODER-CONTEST-2.0.1-mac-arm64.zip`. Unzip and drag **CW DECODER CONTEST.app** into Applications. See [mac-README.txt](mac-README.txt) / [mac-LEGGIMI.txt](mac-LEGGIMI.txt).
 - **Windows 64-bit:** `CW-DECODER-CONTEST-2.0.1-win-x64.zip`. Unzip anywhere and run **CW DECODER CONTEST.exe**.
 
 The app tells you when a newer release is out (a notification and a bar at the top, with Download / Later / Skip this version).
